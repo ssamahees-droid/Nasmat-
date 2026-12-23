@@ -984,7 +984,7 @@ export default function App() {
           )}
 
           {currentTab === 'about' && (
-            <AboutScreen onNavigate={handleNavigate} />
+            <AboutScreen />
           )}
 
           {currentTab === 'content-detail' && (
@@ -1069,6 +1069,7 @@ export default function App() {
 
       {/* Variation 6 Footer */}
       <Footer
+        currentTab={currentTab}
         onNavigate={handleNavigate}
         onOpenEmergencyHelp={() => setIsEmergencyHelpOpen(true)}
         onOpenBooklet={() => setIsBookletOpen(true)}

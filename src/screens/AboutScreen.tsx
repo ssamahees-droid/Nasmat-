@@ -1,96 +1,131 @@
 import React from 'react';
-import { HeartHandshake, Compass, Users, ArrowLeft, ArrowRight } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
-interface AboutScreenProps {
-  onNavigate: (tab: string) => void;
-}
+const LeafMark: React.FC<{ className?: string }> = ({ className }) => (
+  <svg className={className} viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path
+      d="M60 100V51m0 22C38 73 24 59 24 37c22 0 36 14 36 36Zm0-14c0-22 14-36 36-36 0 22-14 36-36 36Z"
+      stroke="currentColor"
+      strokeWidth="7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path d="M40 100h40" stroke="currentColor" strokeWidth="7" strokeLinecap="round" />
+  </svg>
+);
 
-export const AboutScreen: React.FC<AboutScreenProps> = ({ onNavigate }) => {
+export const AboutScreen: React.FC = () => {
   const { t, isRTL } = useLanguage();
-  const BackArrow = isRTL ? ArrowLeft : ArrowRight;
 
-  const pillars = [
-    {
-      title: t('about.share_title', 'نشارك'),
-      text: t('about.share_text', 'نتشارك المهام والخبرات ونبني أثرًا جمعيًا بفكرة إنسانية ومسؤولية مشتركة.'),
-      icon: Users
-    },
-    {
-      title: t('about.lead_title', 'نقود'),
-      text: t('about.lead_text', 'نقود الجهود بروح من التعاون والوضوح، ونساند القادة والمتطوعين في تنظيم الخطوات.'),
-      icon: Compass
-    },
-    {
-      title: t('about.follow_title', 'نتابع'),
-      text: t('about.follow_text', 'نتابع التطور ونواصل الخطوات خطوة بخطوة، حتى يبقى الأثر واضحًا ومستدامًا.'),
-      icon: HeartHandshake
-    }
+  const steps = [
+    { number: '١', title: t('about.share_title'), text: t('about.share_text') },
+    { number: '٢', title: t('about.lead_title'), text: t('about.lead_text') },
+    { number: '٣', title: t('about.follow_title'), text: t('about.follow_text') }
   ];
 
   return (
-    <main
-      className="pb-28 px-4 sm:px-6 max-w-5xl mx-auto space-y-6 sm:space-y-8 animate-fade-in font-tajawal"
+    <div
+      className="bg-[#f6f8f2] dark:bg-[#0D1914] text-[#183d37] dark:text-[#F7F3E9] font-tajawal"
       dir={isRTL ? 'rtl' : 'ltr'}
     >
-      <button
-        type="button"
-        onClick={() => onNavigate('home')}
-        className="min-h-[44px] inline-flex items-center gap-2 text-[#174F3F] dark:text-[#A9C5A0] hover:text-[#23785B] dark:hover:text-[#C4D8BB] font-bold transition-colors cursor-pointer"
-        aria-label={t('about.home_link', 'العودة للرئيسية')}
-      >
-        <BackArrow className="w-4 h-4" aria-hidden="true" />
-        <span>{t('about.home_link', 'العودة للرئيسية')}</span>
-      </button>
+      <section className="relative overflow-hidden py-7 sm:py-12 lg:py-[76px]">
+        <div className="absolute -left-[170px] top-12 h-[320px] w-[320px] rounded-full bg-[#e7f0e5] dark:bg-[#A9C5A0]/10 sm:top-3 sm:h-[470px] sm:w-[470px]" aria-hidden="true" />
+        <div className="absolute -left-[10px] top-[132px] h-[145px] w-[145px] rounded-full border border-[#2e7868]/20 sm:left-[42px] sm:top-[135px] sm:h-[210px] sm:w-[210px]" aria-hidden="true" />
+        <div className="relative z-10 mx-auto grid w-[min(1120px,calc(100%-40px))] grid-cols-1 items-center gap-6 sm:gap-10 md:grid-cols-[1.16fr_.84fr] md:gap-[54px]">
+          <div className="space-y-0">
+            <div className="inline-flex items-center gap-[9px] text-[.9rem] font-bold text-[#205f53] dark:text-[#A9C5A0]">
+              <span className="h-0.5 w-7 bg-[#dfb66c]" aria-hidden="true" />
+              {t('about.community')}
+            </div>
+            <h1 className="my-4 max-w-[650px] text-[clamp(2.4rem,5vw,4.5rem)] font-black leading-[1.28] tracking-[-.04em]">
+              {t('about.title_first')}<br />
+              <span className="text-[#2e7868] dark:text-[#A9C5A0]">{t('about.title_second')}</span>
+            </h1>
+            <p className="max-w-[620px] text-[clamp(1rem,1.65vw,1.2rem)] leading-[1.8] text-[#5e746d] dark:text-[#C7D2CB]">
+              {t('about.description')}
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <a
+                href="#about"
+                className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#2e7868] bg-[#2e7868] px-[22px] py-2.5 font-bold text-white transition-transform hover:-translate-y-0.5 hover:bg-[#205f53] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2e7868]"
+              >
+                {t('about.discover')}
+              </a>
+              <a
+                href="#approach"
+                className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#2e7868] bg-white/40 px-[22px] py-2.5 font-bold text-[#205f53] transition-transform hover:-translate-y-0.5 dark:bg-white/5 dark:text-[#A9C5A0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2e7868]"
+              >
+                {t('about.how_we_work')}
+              </a>
+            </div>
+          </div>
 
-      <section
-        className="relative overflow-hidden rounded-3xl border-2 border-[#D5DED7] dark:border-[#A9C5A0]/20 bg-[#E2EFE7] dark:bg-[#14271F] px-5 py-8 sm:px-8 sm:py-12 shadow-sm"
-        aria-labelledby="about-page-title"
-      >
-        <div className="absolute -left-10 -top-10 w-36 h-36 rounded-full bg-[#A9C5A0]/25 dark:bg-[#A9C5A0]/10 blur-2xl" aria-hidden="true" />
-        <div className="relative max-w-3xl space-y-4">
-          <span className="inline-flex min-h-[32px] items-center px-3 py-1 rounded-full bg-white/90 dark:bg-[#0D1914] border border-[#A9C5A0]/40 text-[#174F3F] dark:text-[#A9C5A0] text-[13px] font-bold">
-            {t('nav.about', 'عن نسمة حياة')}
-          </span>
-          <h1
-            id="about-page-title"
-            className="text-[32px] sm:text-[46px] font-black leading-tight text-[#174F3F] dark:text-[#F7F3E9]"
-          >
-            {t('about.title', 'بروح التطوع نُحيي الأثر')}
-          </h1>
-          <p className="text-[18px] sm:text-[20px] leading-relaxed text-[#35453E] dark:text-[#C7D2CB] font-medium max-w-2xl">
-            {t('about.description', 'نسمة حياة مساحة للعمل المجتمعي، تجمع الجهود التطوعية وتدعم تنظيمها وقيادتها ومتابعة خطواتها.')}
-          </p>
+          <div className="relative order-first grid min-h-[285px] place-items-center sm:min-h-[350px] md:order-none" aria-hidden="true">
+            <span className="absolute right-0 top-[35px] rounded-[15px] border border-[#183d37]/10 bg-white/90 px-4 py-[11px] font-bold text-[#205f53] shadow-[0_10px_30px_rgba(24,61,55,.07)] dark:bg-[#14271F] dark:text-[#A9C5A0] sm:right-[5px]">
+              {t('about.floating_start')}
+            </span>
+            <div className="grid aspect-square w-[min(240px,75vw)] rotate-[-5deg] place-items-center rounded-[47%_53%_51%_49%/49%_46%_54%_51%] bg-[linear-gradient(145deg,#dbece0,#eef3df)] shadow-[0_22px_60px_rgba(24,61,55,.10)] sm:w-[min(310px,75vw)]">
+              <div className="grid aspect-square w-[69%] rotate-[5deg] place-items-center rounded-full bg-[#2e7868] text-white">
+                <LeafMark className="h-[47%] w-[47%]" />
+              </div>
+            </div>
+            <span className="absolute bottom-[27px] left-0 rounded-[15px] border border-[#183d37]/10 bg-white/90 px-4 py-[11px] font-bold text-[#205f53] shadow-[0_10px_30px_rgba(24,61,55,.07)] dark:bg-[#14271F] dark:text-[#A9C5A0]">
+              {t('about.floating_steps')}
+            </span>
+          </div>
         </div>
       </section>
 
-      <section className="rounded-3xl border-2 border-[#D5DED7] dark:border-[#A9C5A0]/20 bg-white dark:bg-[#14271F] p-5 sm:p-8 space-y-3" aria-labelledby="about-initiative-title">
-        <h2 id="about-initiative-title" className="text-[24px] sm:text-[28px] font-black text-[#174F3F] dark:text-[#F7F3E9]">
-          {t('about.section_title', 'عن نسمة حياة')}
-        </h2>
-        <p className="text-[17px] sm:text-[18px] leading-relaxed text-[#515B55] dark:text-[#C7D2CB] font-medium">
-          {t('about.section_text', 'تركّز مبادرة نسمة حياة على دعم المتطوعين، وتمكين القيادة المجتمعية، والمتابعة المستمرة للخطوات والجهود التطوعية.')}
-        </p>
+      <section id="about" className="py-[52px] sm:py-[74px]">
+        <div className="mx-auto grid w-[min(1120px,calc(100%-40px))] grid-cols-1 items-center gap-6 md:grid-cols-[.8fr_1.2fr] md:gap-[46px]">
+          <blockquote className="m-0 rounded-[18px] border-r-4 border-[#dfb66c] bg-white p-[30px] shadow-[0_22px_60px_rgba(24,61,55,.10)] dark:bg-[#14271F]">
+            <p className="m-0 text-[1.22rem] font-bold leading-[1.9]">{t('about.quote')}</p>
+          </blockquote>
+          <div>
+            <div className="inline-flex items-center gap-[9px] text-[.9rem] font-bold text-[#205f53] dark:text-[#A9C5A0]">
+              <span className="h-0.5 w-7 bg-[#dfb66c]" aria-hidden="true" />
+              {t('about.about_eyebrow')}
+            </div>
+            <div className="mb-8 mt-2 max-w-[670px]">
+              <h2 className="m-0 text-[clamp(1.8rem,3vw,2.6rem)] font-black leading-[1.4]">{t('about.about_heading')}</h2>
+            </div>
+            <p className="mb-[14px] mt-0 text-[#5e746d] dark:text-[#C7D2CB]">{t('about.about_paragraph_one')}</p>
+            <p className="m-0 text-[#5e746d] dark:text-[#C7D2CB]">{t('about.about_paragraph_two')}</p>
+          </div>
+        </div>
       </section>
 
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-4" aria-label={t('nav.about', 'عن نسمة حياة')}>
-        {pillars.map(({ title, text, icon: Icon }) => (
-          <article
-            key={title}
-            className="rounded-3xl border-2 border-[#D5DED7] dark:border-[#A9C5A0]/20 bg-[#F7F3E9] dark:bg-[#14271F] p-5 sm:p-6 space-y-4 shadow-xs"
-          >
-            <div className="w-12 h-12 rounded-2xl bg-[#E2EFE7] dark:bg-[#A9C5A0]/15 border border-[#A9C5A0]/40 flex items-center justify-center text-[#174F3F] dark:text-[#A9C5A0]">
-              <Icon className="w-6 h-6" aria-hidden="true" />
+      <section id="approach" className="bg-[#edf3eb] py-[52px] dark:bg-[#12241D] sm:py-[74px]">
+        <div className="mx-auto w-[min(1120px,calc(100%-40px))]">
+          <div className="mb-8 max-w-[670px]">
+            <div className="inline-flex items-center gap-[9px] text-[.9rem] font-bold text-[#205f53] dark:text-[#A9C5A0]">
+              <span className="h-0.5 w-7 bg-[#dfb66c]" aria-hidden="true" />
+              {t('about.approach_eyebrow')}
             </div>
-            <h2 className="text-[21px] font-black text-[#174F3F] dark:text-[#F7F3E9]">
-              {title}
-            </h2>
-            <p className="text-[16px] leading-relaxed text-[#515B55] dark:text-[#C7D2CB] font-medium">
-              {text}
-            </p>
-          </article>
-        ))}
+            <h2 className="mb-[10px] mt-2 text-[clamp(1.8rem,3vw,2.6rem)] font-black leading-[1.4]">{t('about.approach_heading')}</h2>
+            <p className="m-0 text-[#5e746d] dark:text-[#C7D2CB]">{t('about.approach_description')}</p>
+          </div>
+          <div className="grid grid-cols-1 gap-[18px] md:grid-cols-3">
+            {steps.map(({ number, title, text }) => (
+              <article key={number} className="min-h-0 rounded-[20px] border border-[#183d37]/10 bg-white p-[26px] dark:border-[#A9C5A0]/20 dark:bg-[#14271F] md:min-h-[218px]">
+                <div className="grid h-[42px] w-[42px] place-items-center rounded-[14px] bg-[#e5f1e9] font-extrabold text-[#205f53] dark:bg-[#A9C5A0]/15 dark:text-[#A9C5A0]">
+                  {number}
+                </div>
+                <h3 className="mb-[7px] mt-4 text-xl font-black">{title}</h3>
+                <p className="m-0 text-[#5e746d] dark:text-[#C7D2CB]">{text}</p>
+              </article>
+            ))}
+          </div>
+        </div>
       </section>
-    </main>
+
+      <section className="px-5 py-[68px] text-center">
+        <div className="mx-auto w-[min(1120px,100%)] rounded-[26px] bg-[#205f53] px-6 py-[42px] text-white">
+          <h2 className="mb-[7px] mt-0 text-[clamp(1.8rem,3.6vw,2.7rem)] font-black">{t('about.closing_heading')}</h2>
+          <p className="m-0 text-white/80">{t('about.closing_description')}</p>
+        </div>
+      </section>
+
+    </div>
   );
 };
