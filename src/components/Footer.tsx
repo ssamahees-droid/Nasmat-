@@ -7,21 +7,49 @@ import React from 'react';
 import { useLanguage } from '../context/LanguageContext';
 
 interface FooterProps {
+  currentTab: string;
   onNavigate: (tab: string) => void;
   onOpenEmergencyHelp: () => void;
   onOpenBooklet?: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
+  currentTab,
   onNavigate,
   onOpenEmergencyHelp,
   onOpenBooklet
 }) => {
   const { t, language, isRTL } = useLanguage();
 
+  if (currentTab === 'about') {
+    return (
+      <footer
+        className={`mt-0 border-t border-[#183d37]/10 bg-[#f6f8f2] py-6 text-sm text-[#5e746d] dark:border-[#A9C5A0]/20 dark:bg-[#0D1914] dark:text-[#C7D2CB] ${
+          isRTL ? 'text-right' : 'text-left'
+        }`}
+        dir={isRTL ? 'rtl' : 'ltr'}
+      >
+        <div className="mx-auto flex w-[min(1120px,calc(100%-40px))] flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+          <p className="m-0"><strong>{t('brand.title', 'نسمة حياة')}</strong> · {t('about.community')}</p>
+          <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <p className="m-0">{t('about.footer_motto')}</p>
+            <button
+              type="button"
+              onClick={() => onNavigate('about')}
+              className="min-h-11 font-bold text-[#2e7868] transition-colors hover:text-[#205f53] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2e7868] dark:text-[#A9C5A0]"
+              aria-label={t('footer.about_link', 'عن نسمة حياة')}
+            >
+              {t('footer.about_link', 'عن نسمة حياة')}
+            </button>
+          </div>
+        </div>
+      </footer>
+    );
+  }
+
   return (
     <footer 
-      className={`mt-16 border-t-2 border-[#D5DED7] bg-[#FFFFFF] text-[#292F2B] font-tajawal transition-colors ${
+      className={`mt-16 border-t-2 border-[#D5DED7] dark:border-[#A9C5A0]/20 bg-[#FFFFFF] dark:bg-[#14271F] text-[#292F2B] dark:text-[#F7F3E9] font-tajawal transition-colors ${
         isRTL ? 'text-right' : 'text-left'
       }`}
       dir={isRTL ? 'rtl' : 'ltr'}
@@ -42,6 +70,14 @@ export const Footer: React.FC<FooterProps> = ({
             <p className="text-[17px] text-[#515B55] leading-relaxed font-medium">
               {t('footer.initiative_desc', 'مساحة عربية آمنة وهادئة تفهمك وتساندك. أدوات عملية لاستكشاف الذات، تفكيك الضغوط، وبناء المرونة النفسية بكرامة ووضوح دون أحكام مسبقة.')}
             </p>
+            <button
+              type="button"
+              onClick={() => onNavigate('about')}
+              className="min-h-[44px] text-[#174F3F] dark:text-[#A9C5A0] hover:text-[#23785B] dark:hover:text-[#C4D8BB] font-bold transition-colors cursor-pointer"
+              aria-label={t('footer.about_link', 'عن نسمة حياة')}
+            >
+              {t('footer.about_link', 'عن نسمة حياة')} ←
+            </button>
           </div>
 
           {/* Col 2: Fast Navigation */}

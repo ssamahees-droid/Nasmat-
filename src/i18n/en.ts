@@ -32,6 +32,7 @@ export const enTranslations: Record<string, string> = {
   'nav.admin': 'Admin',
   'nav.browse_sections': '// Browse Platform Sections',
   'nav.my_journey_link': 'My Healing Journey →',
+  'nav.about': 'About Nesmat Al-Hayat',
 
   // Common Actions & Buttons
   'common.start': 'Start Now',
@@ -297,5 +298,34 @@ export const enTranslations: Record<string, string> = {
   'footer.sos_section': '// Urgent Support Lines',
   'footer.sos_warning': 'If you are experiencing an acute crisis or thoughts of self-harm, seek immediate help right now.',
   'footer.sos_btn': 'Emergency Numbers & Urgent Help',
-  'footer.disclaimer': '* Notice: This app is for awareness and self-support, and does not replace professional medical diagnosis.'
+  'footer.disclaimer': '* Notice: This app is for awareness and self-support, and does not replace professional medical diagnosis.',
+  'footer.about_link': 'About Nesmat Al-Hayat',
+
+  // About Page
+  'about.title': 'We revive impact through the spirit of volunteering',
+  'about.description': 'Nesmat Al-Hayat is a community-action space that brings volunteering efforts together and supports their organization, leadership, and follow-through.',
+  'about.title_first': 'Through the spirit of volunteering',
+  'about.title_second': 'we revive impact',
+  'about.community': 'Community initiative',
+  'about.discover': 'Discover the initiative',
+  'about.how_we_work': 'How do we work?',
+  'about.floating_start': 'We begin with volunteering',
+  'about.floating_steps': 'Step by step',
+  'about.quote': 'When the desire to give meets organized work, impact grows.',
+  'about.about_eyebrow': 'About Nesmat Al-Hayat',
+  'about.about_heading': 'A community that shares, a team that leads and follows through',
+  'about.about_paragraph_one': 'Nesmat Al-Hayat is a community initiative focused on volunteers, leading the work, and following its steps.',
+  'about.about_paragraph_two': 'We believe clear roles and cooperation help turn ideas into practical steps, and that every sincere contribution can make a difference.',
+  'about.approach_eyebrow': 'Our approach',
+  'about.approach_heading': 'Three steps for cohesive work',
+  'about.approach_description': 'We turn enthusiasm into ongoing cooperation through participation, organization, and follow-through.',
+  'about.share_title': 'We share',
+  'about.share_text': 'We make space for initiative and contribution through a volunteer spirit and mutual cooperation.',
+  'about.lead_title': 'We lead',
+  'about.lead_text': 'We organize efforts and guide shared work toward clear steps.',
+  'about.follow_title': 'We follow through',
+  'about.follow_text': 'We care about following implementation and learning from every step we take together.',
+  'about.closing_heading': 'Together, we leave a positive impact',
+  'about.closing_description': 'Nesmat Al-Hayat — a community initiative built on the spirit of volunteering and shared work.',
+  'about.footer_motto': 'In the spirit of volunteering, we make each step together.'
 };

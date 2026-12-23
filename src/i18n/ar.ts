@@ -32,6 +32,7 @@ export const arTranslations: Record<string, string> = {
   'nav.admin': 'الإدارة',
   'nav.browse_sections': '// تصفح أقسام المنصة',
   'nav.my_journey_link': 'سجل رحلتي ←',
+  'nav.about': 'عن نسمة حياة',
 
   // Common Actions & Buttons
   'common.start': 'ابدأ الآن',
@@ -297,5 +298,34 @@ export const arTranslations: Record<string, string> = {
   'footer.sos_section': '// خطوط المساندة العاجلة',
   'footer.sos_warning': 'إذا كنت في أزمة حادة أو تراودك أفكار لإيذاء نفسك، اطلب المساندة الفورية الآن.',
   'footer.sos_btn': 'أرقام الطوارئ والدعم العاجل',
-  'footer.disclaimer': '* تنويه: التطبيق للتوعية والدعم الذاتي وليس بديلاً عن التشخيص الطبي المتخصص.'
+  'footer.disclaimer': '* تنويه: التطبيق للتوعية والدعم الذاتي وليس بديلاً عن التشخيص الطبي المتخصص.',
+  'footer.about_link': 'عن نسمة حياة',
+
+  // About Page
+  'about.title': 'بروح التطوع نُحيي الأثر',
+  'about.description': 'نسمة حياة مساحة للعمل المجتمعي، تجمع الجهود التطوعية وتدعم تنظيمها وقيادتها ومتابعة خطواتها.',
+  'about.title_first': 'بروح التطوع',
+  'about.title_second': 'نُحيي الأثر',
+  'about.community': 'مبادرة مجتمعية',
+  'about.discover': 'تعرّف على المبادرة',
+  'about.how_we_work': 'كيف نعمل؟',
+  'about.floating_start': 'بالتطوع نبدأ',
+  'about.floating_steps': 'خطوة بخطوة',
+  'about.quote': 'حين تتلاقى الرغبة في العطاء مع العمل المنظّم، يكبر الأثر.',
+  'about.about_eyebrow': 'عن نسمة حياة',
+  'about.about_heading': 'مجتمع يشارك، وفريق يقود ويتابع',
+  'about.about_paragraph_one': 'نسمة حياة مبادرة مجتمعية تركّز على المتطوعين، وعلى قيادة العمل ومتابعة خطواته.',
+  'about.about_paragraph_two': 'نؤمن أن وضوح الأدوار والتعاون يساعدان على تحويل الأفكار إلى خطوات عملية، وأن كل مساهمة صادقة يمكن أن تصنع فرقًا.',
+  'about.approach_eyebrow': 'طريقتنا',
+  'about.approach_heading': 'ثلاث خطوات تصنع عملًا متماسكًا',
+  'about.approach_description': 'نحوّل الحماس إلى تعاون مستمر من خلال المشاركة، والتنظيم، والمتابعة.',
+  'about.share_title': 'نشارك',
+  'about.share_text': 'نفتح مساحة للمبادرة والمساهمة بروح تطوعية وتعاون متبادل.',
+  'about.lead_title': 'نقود',
+  'about.lead_text': 'ننظّم الجهود ونوجّه العمل المشترك نحو خطوات واضحة.',
+  'about.follow_title': 'نتابع',
+  'about.follow_text': 'نهتم بمتابعة التنفيذ والتعلّم من كل خطوة نمضيها معًا.',
+  'about.closing_heading': 'معًا، نترك أثرًا طيبًا',
+  'about.closing_description': 'نسمة حياة — مبادرة مجتمعية تقوم على روح التطوع والعمل المشترك.',
+  'about.footer_motto': 'بروح التطوع، وبخطواتٍ نصنعها معًا.'
 };

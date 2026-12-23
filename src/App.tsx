@@ -44,6 +44,7 @@ const AdminDashboardScreen = lazy(() => import('./screens/AdminDashboardScreen')
 const FekerAppScreen = lazy(() => import('./screens/FekerAppScreen').then(m => ({ default: m.FekerAppScreen })));
 const ListenToYourselfScreen = lazy(() => import('./screens/ListenToYourselfScreen').then(m => ({ default: m.ListenToYourselfScreen })));
 const WeeklySessionScreen = lazy(() => import('./screens/WeeklySessionScreen').then(m => ({ default: m.WeeklySessionScreen })));
+const AboutScreen = lazy(() => import('./screens/AboutScreen').then(m => ({ default: m.AboutScreen })));
 
 // Lazy-load all interactive tools, games & workshop modals
 const SafetyFlagModal = lazy(() => import('./components/SafetyFlagModal').then(m => ({ default: m.SafetyFlagModal })));
@@ -125,7 +126,8 @@ const VALID_TABS: Record<string, string> = {
   'listen-to-yourself': 'listen-to-yourself',
   'listen': 'listen-to-yourself',
   'weekly-session': 'weekly-session',
-  'weekly': 'weekly-session'
+  'weekly': 'weekly-session',
+  'about': 'about'
 };
 
 function getRouteFromLocation(): { tab: string; isExplicitDeepLink: boolean } {
@@ -981,6 +983,10 @@ export default function App() {
             <WeeklySessionScreen onNavigate={handleNavigate} />
           )}
 
+          {currentTab === 'about' && (
+            <AboutScreen />
+          )}
+
           {currentTab === 'content-detail' && (
             <ContentDetailScreen
               contentId={selectedContentId}
@@ -1063,6 +1069,7 @@ export default function App() {
 
       {/* Variation 6 Footer */}
       <Footer
+        currentTab={currentTab}
         onNavigate={handleNavigate}
         onOpenEmergencyHelp={() => setIsEmergencyHelpOpen(true)}
         onOpenBooklet={() => setIsBookletOpen(true)}

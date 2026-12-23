@@ -533,6 +533,29 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       </section>
 
       {/* 🎡 بانر شاشة الترحيب وعجلة نسمة حياة الدوارة السحرية */}
+      <section className="p-5 sm:p-6 rounded-3xl bg-[#F7F3E9] dark:bg-[#14271F] border-2 border-[#D5DED7] dark:border-[#A9C5A0]/20 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="space-y-1.5">
+          <span className="text-[13px] font-bold text-[#23785B] dark:text-[#A9C5A0]">
+            {t('nav.about', 'عن نسمة حياة')}
+          </span>
+          <h3 className="text-[22px] sm:text-[24px] font-black text-[#174F3F] dark:text-[#F7F3E9] leading-snug">
+            {t('about.title', 'بروح التطوع نُحيي الأثر')}
+          </h3>
+          <p className="text-[16px] text-[#515B55] dark:text-[#C7D2CB] font-medium leading-relaxed max-w-2xl">
+            {t('about.description', 'نسمة حياة مساحة للعمل المجتمعي، تجمع الجهود التطوعية وتدعم تنظيمها وقيادتها ومتابعة خطواتها.')}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => onNavigate('about')}
+          className="min-h-[48px] w-full sm:w-auto px-5 py-3 bg-[#174F3F] hover:bg-[#23785B] dark:bg-[#A9C5A0] dark:hover:bg-[#BBD1B2] dark:text-[#0D1914] text-white font-bold text-[17px] rounded-2xl transition-all shadow-sm active:scale-95 flex items-center justify-center gap-2 cursor-pointer shrink-0"
+          aria-label={t('nav.about', 'عن نسمة حياة')}
+        >
+          <span>{t('nav.about', 'عن نسمة حياة')}</span>
+          <ChevronIcon size={16} className="w-4 h-4" />
+        </button>
+      </section>
+
       <section className="relative overflow-hidden p-5 sm:p-6 rounded-3xl bg-[#E2EFE7] text-[#292F2B] shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 border-2 border-[#D5DED7]">
         <div className="flex items-center gap-3.5">
           <div className="w-13 h-13 rounded-2xl bg-[#FFFFFF] border border-[#23785B]/30 flex items-center justify-center text-3xl shadow-xs shrink-0">
