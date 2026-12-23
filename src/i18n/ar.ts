@@ -32,6 +32,7 @@ export const arTranslations: Record<string, string> = {
   'nav.admin': 'الإدارة',
   'nav.browse_sections': '// تصفح أقسام المنصة',
   'nav.my_journey_link': 'سجل رحلتي ←',
+  'nav.about': 'عن نسمة حياة',
 
   // Common Actions & Buttons
   'common.start': 'ابدأ الآن',
@@ -297,5 +298,19 @@ export const arTranslations: Record<string, string> = {
   'footer.sos_section': '// خطوط المساندة العاجلة',
   'footer.sos_warning': 'إذا كنت في أزمة حادة أو تراودك أفكار لإيذاء نفسك، اطلب المساندة الفورية الآن.',
   'footer.sos_btn': 'أرقام الطوارئ والدعم العاجل',
-  'footer.disclaimer': '* تنويه: التطبيق للتوعية والدعم الذاتي وليس بديلاً عن التشخيص الطبي المتخصص.'
+  'footer.disclaimer': '* تنويه: التطبيق للتوعية والدعم الذاتي وليس بديلاً عن التشخيص الطبي المتخصص.',
+  'footer.about_link': 'عن نسمة حياة',
+
+  // About Page
+  'about.title': 'بروح التطوع نُحيي الأثر',
+  'about.description': 'نسمة حياة مساحة للعمل المجتمعي، تجمع الجهود التطوعية وتدعم تنظيمها وقيادتها ومتابعة خطواتها.',
+  'about.section_title': 'عن نسمة حياة',
+  'about.section_text': 'تركّز مبادرة نسمة حياة على دعم المتطوعين، وتمكين القيادة المجتمعية، والمتابعة المستمرة للخطوات والجهود التطوعية.',
+  'about.share_title': 'نشارك',
+  'about.share_text': 'نتشارك المهام والخبرات ونبني أثرًا جمعيًا بفكرة إنسانية ومسؤولية مشتركة.',
+  'about.lead_title': 'نقود',
+  'about.lead_text': 'نقود الجهود بروح من التعاون والوضوح، ونساند القادة والمتطوعين في تنظيم الخطوات.',
+  'about.follow_title': 'نتابع',
+  'about.follow_text': 'نتابع التطور ونواصل الخطوات خطوة بخطوة، حتى يبقى الأثر واضحًا ومستدامًا.',
+  'about.home_link': 'العودة للرئيسية'
 };

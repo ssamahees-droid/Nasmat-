@@ -32,6 +32,7 @@ export const enTranslations: Record<string, string> = {
   'nav.admin': 'Admin',
   'nav.browse_sections': '// Browse Platform Sections',
   'nav.my_journey_link': 'My Healing Journey →',
+  'nav.about': 'About Nesmat Al-Hayat',
 
   // Common Actions & Buttons
   'common.start': 'Start Now',
@@ -297,5 +298,19 @@ export const enTranslations: Record<string, string> = {
   'footer.sos_section': '// Urgent Support Lines',
   'footer.sos_warning': 'If you are experiencing an acute crisis or thoughts of self-harm, seek immediate help right now.',
   'footer.sos_btn': 'Emergency Numbers & Urgent Help',
-  'footer.disclaimer': '* Notice: This app is for awareness and self-support, and does not replace professional medical diagnosis.'
+  'footer.disclaimer': '* Notice: This app is for awareness and self-support, and does not replace professional medical diagnosis.',
+  'footer.about_link': 'About Nesmat Al-Hayat',
+
+  // About Page
+  'about.title': 'We revive impact through the spirit of volunteering',
+  'about.description': 'Nesmat Al-Hayat is a community-action space that brings volunteering efforts together and supports their organization, leadership, and follow-through.',
+  'about.section_title': 'About Nesmat Al-Hayat',
+  'about.section_text': 'Nesmat Al-Hayat focuses on volunteers, community leadership, and consistent follow-up for volunteering efforts.',
+  'about.share_title': 'We share',
+  'about.share_text': 'We share tasks and experience and build collective impact through human care and shared responsibility.',
+  'about.lead_title': 'We lead',
+  'about.lead_text': 'We lead collaborative efforts with clarity and support leaders and volunteers in organizing each step.',
+  'about.follow_title': 'We follow through',
+  'about.follow_text': 'We follow progress and continue step by step so that the impact remains clear and sustainable.',
+  'about.home_link': 'Back to Home'
 };

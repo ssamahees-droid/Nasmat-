@@ -21,7 +21,7 @@ export const Footer: React.FC<FooterProps> = ({
 
   return (
     <footer 
-      className={`mt-16 border-t-2 border-[#D5DED7] bg-[#FFFFFF] text-[#292F2B] font-tajawal transition-colors ${
+      className={`mt-16 border-t-2 border-[#D5DED7] dark:border-[#A9C5A0]/20 bg-[#FFFFFF] dark:bg-[#14271F] text-[#292F2B] dark:text-[#F7F3E9] font-tajawal transition-colors ${
         isRTL ? 'text-right' : 'text-left'
       }`}
       dir={isRTL ? 'rtl' : 'ltr'}
@@ -42,6 +42,14 @@ export const Footer: React.FC<FooterProps> = ({
             <p className="text-[17px] text-[#515B55] leading-relaxed font-medium">
               {t('footer.initiative_desc', 'مساحة عربية آمنة وهادئة تفهمك وتساندك. أدوات عملية لاستكشاف الذات، تفكيك الضغوط، وبناء المرونة النفسية بكرامة ووضوح دون أحكام مسبقة.')}
             </p>
+            <button
+              type="button"
+              onClick={() => onNavigate('about')}
+              className="min-h-[44px] text-[#174F3F] dark:text-[#A9C5A0] hover:text-[#23785B] dark:hover:text-[#C4D8BB] font-bold transition-colors cursor-pointer"
+              aria-label={t('footer.about_link', 'عن نسمة حياة')}
+            >
+              {t('footer.about_link', 'عن نسمة حياة')} ←
+            </button>
           </div>
 
           {/* Col 2: Fast Navigation */}
