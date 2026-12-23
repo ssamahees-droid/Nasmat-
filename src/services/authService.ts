@@ -16,6 +16,7 @@
 import { 
   signInAnonymously, 
   onAuthStateChanged, 
+  onIdTokenChanged,
   GoogleAuthProvider, 
   linkWithPopup, 
   linkWithCredential,
@@ -32,13 +33,13 @@ import {
 } from 'firebase/firestore';
 
 import { auth, db, isFirebaseConfigured } from './firebaseClient';
+import { UserRole } from '../types';
 
 export interface AppUserProfile {
   uid: string;
   isAnonymous: boolean;
   displayName?: string | null;
   email?: string | null;
-  role: 'user' | 'admin' | 'therapist' | 'anonymous';
   createdAt?: unknown;
   lastLoginAt?: unknown;
 }
@@ -120,14 +121,11 @@ export async function ensureUserProfileDocument(user: FirebaseUser): Promise<voi
     const snap = await getDoc(userDocRef);
 
     if (!snap.exists()) {
-      // New profile creation: base role only (anonymous or standard user)
-      const initialRole = user.isAnonymous ? 'anonymous' : 'user';
       await setDoc(userDocRef, {
         uid: user.uid,
         isAnonymous: user.isAnonymous,
         displayName: user.displayName || (user.isAnonymous ? 'زائر' : 'مستخدم'),
         email: user.email || null,
-        role: initialRole,
         createdAt: serverTimestamp(),
         lastLoginAt: serverTimestamp()
       }, { merge: true });
@@ -146,14 +144,13 @@ export async function ensureUserProfileDocument(user: FirebaseUser): Promise<voi
 }
 
 /**
- * Verifies if the current user possesses admin authority exclusively via 
- * cryptographically verified Firebase Custom Claims issued server-side.
+ * Verifies coordinator authority from the signed Firebase ID-token claims.
  */
 export async function checkServerAdminClaim(forceRefresh = false): Promise<boolean> {
   if (!auth || !auth.currentUser) return false;
   try {
     const tokenResult = await auth.currentUser.getIdTokenResult(forceRefresh);
-    return tokenResult.claims.role === 'admin' || Boolean(tokenResult.claims.admin);
+    return tokenResult.claims.role === 'coordinator';
   } catch (error) {
     console.warn('[Auth] Error checking admin custom claim:', error);
     return false;
@@ -161,23 +158,27 @@ export async function checkServerAdminClaim(forceRefresh = false): Promise<boole
 }
 
 /**
- * Retrieves the verified server-side role from token claims.
+ * Retrieves a valid role only from Firebase's verified ID-token claims.
  */
-export async function getServerAuthoritativeRole(forceRefresh = false): Promise<'admin' | 'therapist' | 'user' | 'anonymous'> {
-  if (!auth || !auth.currentUser) return 'anonymous';
-  if (auth.currentUser.isAnonymous) return 'anonymous';
+export async function getServerAuthoritativeRole(forceRefresh = false): Promise<UserRole | null> {
+  if (!auth?.currentUser || auth.currentUser.isAnonymous) return null;
 
   try {
     const tokenResult = await auth.currentUser.getIdTokenResult(forceRefresh);
-    if (tokenResult.claims.role === 'admin' || Boolean(tokenResult.claims.admin)) {
-      return 'admin';
+    const role = tokenResult.claims.role;
+    if (
+      role === 'coordinator' ||
+      role === 'team_leader' ||
+      role === 'volunteer' ||
+      role === 'specialist' ||
+      role === 'support_staff'
+    ) {
+      return role;
     }
-    if (tokenResult.claims.role === 'therapist' || tokenResult.claims.role === 'specialist') {
-      return 'therapist';
-    }
-    return 'user';
-  } catch {
-    return 'user';
+    return null;
+  } catch (error) {
+    console.warn('[Auth] Unable to read verified role claim:', error);
+    return null;
   }
 }
 
@@ -239,7 +240,7 @@ export function onAuthChange(callback: (user: FirebaseUser | null) => void): () 
     callback(null);
     return () => {};
   }
-  return onAuthStateChanged(auth, callback);
+  return onIdTokenChanged(auth, callback);
 }
 
 /**

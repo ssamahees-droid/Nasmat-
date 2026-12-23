@@ -15,7 +15,7 @@ import { useLanguage } from '../context/LanguageContext';
 interface BottomNavProps {
   currentTab: string;
   onNavigate: (tab: string) => void;
-  userRole: UserRole;
+  userRole: UserRole | null;
   onOpenAllScreens?: () => void;
   onOpenGwayaHekaya?: () => void;
   onOpenFeker?: () => void;
@@ -28,7 +28,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onOpenAllScreens
 }) => {
   const { t, language } = useLanguage();
-  const isAdmin = userRole !== 'user';
+  const isAdmin = userRole === 'coordinator' || userRole === 'support_staff';
 
   const navItems = [
     { id: 'welcome', label: t('nav.wheel', 'العجلة 🎡'), icon: RotateCw, isScreenModal: false },

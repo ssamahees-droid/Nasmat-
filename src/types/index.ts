@@ -1,10 +1,9 @@
-export type UserRole = 
-  | 'user' 
-  | 'super_admin' 
-  | 'content_manager' 
-  | 'support_supervisor' 
-  | 'support_member' 
-  | 'specialist';
+export type UserRole =
+  | 'coordinator'
+  | 'team_leader'
+  | 'volunteer'
+  | 'specialist'
+  | 'support_staff';
 
 export interface User {
   id: string;
@@ -15,7 +14,6 @@ export interface User {
   lastLogin: string;
   consentVersion: string;
   accountStatus: 'active' | 'suspended';
-  role: UserRole;
 }
 
 export interface UserPreferences {

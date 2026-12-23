@@ -2,134 +2,138 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // ==========================================
-    // ZERO-TRUST AUTHORIZATION (Server-Authoritative Claims Only)
-    // ==========================================
-
     function isAuthenticated() {
       return request.auth != null;
     }
 
-    function isOwner(userId) {
+    function hasRole(role) {
+      return isAuthenticated()
+        && request.auth.token.role == role;
+    }
+
+    function isCoordinator() {
+      return hasRole('coordinator');
+    }
+
+    function isSpecialist() {
+      return hasRole('specialist');
+    }
+
+    function isSupportStaff() {
+      return hasRole('support_staff');
+    }
+
+    function ownsUser(userId) {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    // Role check relies strictly on cryptographically signed Firebase Custom Claims (Server-side)
-    // No frontend document field or client parameter can grant admin privileges
-    function isAdmin() {
-      return isAuthenticated() && (
-        request.auth.token.role == 'admin' ||
-        request.auth.token.admin == true
-      );
+    function safeProfileCreate(userId) {
+      return request.resource.data.keys().hasOnly([
+          'uid', 'isAnonymous', 'displayName', 'email', 'createdAt',
+          'lastLoginAt', 'themePreference'
+        ])
+        && (!('uid' in request.resource.data)
+          || request.resource.data.uid == userId);
     }
 
-    // Support specialist role check via Custom Claims
-    function isSpecialist() {
-      return isAuthenticated() && (
-        isAdmin() ||
-        request.auth.token.role == 'therapist' ||
-        request.auth.token.role == 'specialist'
-      );
+    function safeProfileUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        'isAnonymous', 'displayName', 'email', 'lastLoginAt', 'themePreference'
+      ]);
     }
 
-    // ==========================================
-    // USER PROFILES & PRIVATE SUBCOLLECTIONS
-    // ==========================================
+    function isAssignedSupportCase() {
+      return isSupportStaff()
+        && resource.data.assignedTo == request.auth.uid;
+    }
 
     match /users/{userId} {
-      // User profile document
-      allow read: if isOwner(userId) || isSpecialist();
-      
-      // User can create their profile only with base role 'user' or 'anonymous'
-      // No client can self-assign 'admin' or 'therapist'
-      allow create: if isAuthenticated() && request.auth.uid == userId && (
-        !('role' in request.resource.data) || 
-        request.resource.data.role in ['user', 'anonymous']
-      );
+      allow read: if ownsUser(userId);
+      allow create: if ownsUser(userId) && safeProfileCreate(userId);
+      allow update: if ownsUser(userId) && safeProfileUpdate();
+      allow delete: if false;
 
-      // User can update profile details, but CANNOT touch 'role' or any authorization keys
-      allow update: if isOwner(userId) && (
-        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'isAdmin', 'admin', 'permissions'])
-      ) || isAdmin();
-
-      allow delete: if isAdmin();
-
-      // Private User Data: Favorites
       match /favorites/{favoriteId} {
-        allow read, write: if isOwner(userId);
+        allow read, write: if ownsUser(userId);
       }
 
-      // Private User Data: Personal Notes
       match /notes/{noteId} {
-        allow read, write: if isOwner(userId);
+        allow read, write: if ownsUser(userId);
       }
 
-      // Private User Data: Daily Check-ins
       match /checkins/{checkinId} {
-        allow read, write: if isOwner(userId);
+        allow read, write: if ownsUser(userId);
       }
 
-      // Private User Data: Wellness Habits
       match /wellness_habits/{habitId} {
-        allow read, write: if isOwner(userId);
+        allow read, write: if ownsUser(userId);
       }
 
-      // Private User Data: Assessments (PHQ-9, GAD-7)
       match /assessments/{assessmentId} {
-        allow read, create: if isOwner(userId);
-        allow update, delete: if isOwner(userId) || isSpecialist();
+        allow read, write: if ownsUser(userId) && !isSpecialist();
       }
 
-      // Private User Data: Journey Progress
       match /journey/{journeyId} {
-        allow read, write: if isOwner(userId);
+        allow read, write: if ownsUser(userId);
       }
 
-      // Private User Data: CBT Reframing Thoughts
       match /thoughts/{thoughtId} {
-        allow read, write: if isOwner(userId);
+        allow read, write: if ownsUser(userId);
       }
 
-      // Multi-Platform Sync Journal (Android Room <-> Web PWA)
       match /sync_journal/{syncId} {
-        allow read, write: if isOwner(userId);
+        allow read, write: if ownsUser(userId);
       }
     }
-
-    // ==========================================
-    // SUPPORT & EMERGENCY REQUESTS
-    // ==========================================
 
     match /support_requests/{requestId} {
-      // Users can only read their own requests; specialists and admins can read all
-      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isSpecialist());
-      
-      // Any authenticated user (including anonymous) can submit a support request
-      allow create: if isAuthenticated() && 
-                    request.resource.data.userId == request.auth.uid &&
-                    request.resource.data.status == 'pending';
-      
-      // User can cancel their own pending request; specialists/admins can update status and response
-      allow update: if isSpecialist() || (
-        isAuthenticated() && 
-        resource.data.userId == request.auth.uid && 
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
-        request.resource.data.status == 'cancelled'
-      );
+      allow read: if isSupportStaff()
+        ? isAssignedSupportCase()
+        : isAuthenticated() && resource.data.userId == request.auth.uid;
 
-      allow delete: if isAdmin();
+      allow create: if isAuthenticated()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status in ['pending', 'new']
+        && !('assignedTo' in request.resource.data)
+        && request.resource.data.keys().hasOnly([
+          'id', 'userId', 'userName', 'userContact', 'requestType', 'message',
+          'status', 'createdAt', 'updatedAt', 'messages'
+        ]);
+
+      allow update: if (
+          isAssignedSupportCase()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'updatedAt', 'closedAt', 'messages'
+          ])
+          && request.resource.data.status in [
+            'new', 'received', 'in_review', 'contacted', 'referred', 'closed'
+          ]
+        ) || (
+          isAuthenticated()
+          && resource.data.userId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status'])
+          && request.resource.data.status == 'cancelled'
+        );
+
+      allow delete: if false;
     }
 
-    // ==========================================
-    // PUBLIC EDUCATIONAL & PSYCHOLOGICAL CONTENT
-    // ==========================================
-
     match /content/{contentId} {
-      // Public read for published content; specialists/admins can read drafts
-      allow read: if resource.data.isPublished == true || isSpecialist();
-      // Only admins can write, update or delete master content
-      allow write: if isAdmin();
+      allow read: if resource.data.isPublished == true
+        || isCoordinator()
+        || isSpecialist();
+      allow write: if isCoordinator();
+    }
+
+    // Initiative records are not yet part of this repository's deployed schema.
+    // Keep these reserved paths closed until their data model is reviewed.
+    match /volunteers/{volunteerId} {
+      allow read, write: if false;
+    }
+
+    match /contacts/{contactId} {
+      allow read, write: if false;
     }
   }
 }

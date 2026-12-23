@@ -16,7 +16,7 @@ import { PWAUpdatePrompt } from './components/PWAUpdatePrompt';
 import { CompanionFloatingButton } from './components/CompanionFloatingButton';
 import { ScreenLoader } from './components/ScreenLoader';
 import { localNotificationService } from './services/localNotificationService';
-import { initAnonymousAuth } from './services/authService';
+import { getServerAuthoritativeRole, initAnonymousAuth, onAuthChange } from './services/authService';
 import { syncService } from './services/syncService';
 import type { ActivityRatingItem } from './components/ActivityRatingModal';
 import { TenScreensModal } from './components/TenScreensModal';
@@ -151,7 +151,8 @@ export default function App() {
     return 'welcome';
   });
   const [currentTab, setCurrentTab] = useState<string>(initialRoute.tab);
-  const [currentRole, setCurrentRole] = useState<UserRole>(() => storage.getUser().role);
+  const [currentRole, setCurrentRole] = useState<UserRole | null>(null);
+  const [roleCheckComplete, setRoleCheckComplete] = useState(false);
   const [selectedContentId, setSelectedContentId] = useState<string>('c1');
 
   const handleNavigate = (tab: string, pushHistory: boolean = true) => {
@@ -170,6 +171,41 @@ export default function App() {
     }
     window.scrollTo(0, 0);
   };
+
+  useEffect(() => {
+    let active = true;
+    const unsubscribe = onAuthChange(async (user) => {
+      if (!user) {
+        if (active) {
+          setCurrentRole(null);
+          setRoleCheckComplete(true);
+        }
+        return;
+      }
+
+      const role = await getServerAuthoritativeRole();
+      if (active) {
+        setCurrentRole(role);
+        setRoleCheckComplete(true);
+      }
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (
+      roleCheckComplete &&
+      currentTab === 'admin' &&
+      currentRole !== 'coordinator' &&
+      currentRole !== 'support_staff'
+    ) {
+      handleNavigate('home', false);
+    }
+  }, [currentRole, currentTab, roleCheckComplete]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -756,8 +792,6 @@ export default function App() {
       <Navbar
         currentTab={currentTab}
         onNavigate={handleNavigate}
-        currentRole={currentRole}
-        onRoleChange={(role) => setCurrentRole(role)}
         unreadNotificationsCount={unreadNotifs}
         onOpenNotifications={() => setIsNotificationsOpen(true)}
         onOpenSafetyModal={() => setIsEmergencyHelpOpen(true)}
@@ -1016,10 +1050,10 @@ export default function App() {
             />
           )}
 
-          {currentTab === 'admin' && (
+          {currentTab === 'admin' && roleCheckComplete &&
+            (currentRole === 'coordinator' || currentRole === 'support_staff') && (
             <AdminDashboardScreen
               currentRole={currentRole}
-              onRoleChange={(role) => setCurrentRole(role)}
               onNavigateToUserApp={() => handleNavigate('home')}
             />
           )}

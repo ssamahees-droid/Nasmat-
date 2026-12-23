@@ -14,12 +14,12 @@ import {
   Eye, 
   ShieldCheck, 
   Filter,
-  Check,
   X,
   History,
   FolderPlus
 } from 'lucide-react';
 import { storage } from '../services/storage';
+import { getCurrentUser } from '../services/authService';
 import { 
   UserRole, 
   ContentItem, 
@@ -31,18 +31,22 @@ import {
 
 interface AdminDashboardScreenProps {
   currentRole: UserRole;
-  onRoleChange: (role: UserRole) => void;
   onNavigateToUserApp: () => void;
 }
 
 export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
   currentRole,
-  onRoleChange,
   onNavigateToUserApp
 }) => {
   const [activeTab, setActiveTab] = useState<'overview' | 'content' | 'support' | 'audit'>('overview');
   const [contentList, setContentList] = useState<ContentItem[]>(storage.getContent());
-  const [supportRequests, setSupportRequests] = useState<SupportRequest[]>(storage.getSupportRequests());
+  const getVisibleSupportRequests = () => {
+    const requests = storage.getSupportRequests();
+    if (currentRole !== 'support_staff') return requests;
+    const uid = getCurrentUser()?.uid;
+    return uid ? requests.filter((request) => request.assignedTo === uid) : [];
+  };
+  const [supportRequests, setSupportRequests] = useState<SupportRequest[]>(getVisibleSupportRequests);
   const [categories, setCategories] = useState(storage.getCategories());
   const auditLogs = storage.getAuditLogs();
 
@@ -80,10 +84,9 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
   const [ticketReplyText, setTicketReplyText] = useState('');
 
   // Role permissions check (Section 22)
-  const canManageContent = currentRole === 'super_admin' || currentRole === 'content_manager';
-  const canReviewContent = currentRole === 'super_admin' || currentRole === 'specialist' || currentRole === 'content_manager';
-  const canManageSupport = currentRole === 'super_admin' || currentRole === 'support_supervisor';
-  const canViewSupport = currentRole === 'super_admin' || currentRole === 'support_supervisor' || currentRole === 'support_member';
+  const canManageContent = currentRole === 'coordinator';
+  const canReviewContent = currentRole === 'coordinator' || currentRole === 'specialist';
+  const canViewSupport = currentRole === 'coordinator' || currentRole === 'support_staff';
 
   // Metrics for overview (Page 26 Specification)
   const publishedContentCount = contentList.filter(c => c.reviewStatus === 'published').length;
@@ -91,13 +94,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
   const openSupportCount = supportRequests.filter(s => s.status !== 'closed').length;
   const newSupportCount = supportRequests.filter(s => s.status === 'new').length;
 
-  // Filter support requests if support member (only assigned)
-  const filteredTickets = supportRequests.filter(req => {
-    if (currentRole === 'support_member') {
-      return req.assignedTo?.includes(storage.getUser().name) || !req.assignedTo;
-    }
-    return true;
-  });
+  const filteredTickets = supportRequests;
 
   // Handle Save Content
   const handleSaveContent = (e: React.FormEvent) => {
@@ -148,7 +145,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
   // Ticket actions
   const handleUpdateTicketStatus = (id: string, newStatus: SupportStatus, assignedTo?: string) => {
     storage.updateSupportStatus(id, newStatus, assignedTo);
-    setSupportRequests(storage.getSupportRequests());
+    setSupportRequests(getVisibleSupportRequests());
     if (activeTicket && activeTicket.id === id) {
       setActiveTicket({ ...activeTicket, status: newStatus, assignedTo: assignedTo || activeTicket.assignedTo });
     }
@@ -164,16 +161,16 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
       currentRole
     );
     // Automatically transition to contacted or in_review
-    storage.updateSupportStatus(activeTicket.id, 'contacted', storage.getUser().name);
-    setSupportRequests(storage.getSupportRequests());
-    setActiveTicket(storage.getSupportRequests().find(r => r.id === activeTicket.id) || null);
+    storage.updateSupportStatus(activeTicket.id, 'contacted');
+    setSupportRequests(getVisibleSupportRequests());
+    setActiveTicket(getVisibleSupportRequests().find(r => r.id === activeTicket.id) || null);
     setTicketReplyText('');
   };
 
   return (
     <div className="pb-28 pt-4 px-4 sm:px-6 max-w-5xl mx-auto space-y-6 text-right">
       
-      {/* Top Banner with Role Switcher & Back to User View */}
+      {/* Top Banner with verified role and back to user view */}
       <div className="bg-[#F7F3E9] border border-[#E6E8D8] rounded-3xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
@@ -183,25 +180,14 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
             </h1>
           </div>
           <p className="text-xs text-[#52645B] mt-0.5">
-            نظام الصلاحيات وإدارة المحتوى ومتابعة طلبات الدعم وفق مواصفات النسخة 1.0
+            الدور الموثق: {currentRole}
           </p>
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          {/* Active Role Selector */}
           <div className="flex items-center gap-1.5 bg-white border border-[#E6E8D8] px-2.5 py-1.5 rounded-xl text-xs font-semibold text-[#174C3C]">
             <ShieldCheck className="w-4 h-4 text-[#A9C5A0]" />
-            <select
-              value={currentRole}
-              onChange={(e) => onRoleChange(e.target.value as UserRole)}
-              className="bg-transparent focus:outline-hidden font-bold cursor-pointer"
-            >
-              <option value="super_admin">Super Admin (صلاحيات كاملة)</option>
-              <option value="content_manager">Content Manager (المحتوى)</option>
-              <option value="support_supervisor">Support Supervisor (المشرف)</option>
-              <option value="support_member">Support Member (عضو الدعم)</option>
-              <option value="specialist">Reviewer / Specialist (المختص)</option>
-            </select>
+            <span className="font-bold">{currentRole}</span>
           </div>
 
           <button
@@ -246,7 +232,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
           </button>
         )}
 
-        {currentRole === 'super_admin' && (
+        {currentRole === 'coordinator' && (
           <button
             onClick={() => setActiveTab('audit')}
             className={`py-2 px-3.5 rounded-xl transition-colors ${
@@ -703,7 +689,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
       )}
 
       {/* --- TAB 4: AUDIT LOGS (Section 23 & 25 Spec) --- */}
-      {activeTab === 'audit' && currentRole === 'super_admin' && (
+      {activeTab === 'audit' && currentRole === 'coordinator' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-[#26332D]">
