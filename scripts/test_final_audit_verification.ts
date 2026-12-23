@@ -6,7 +6,7 @@
  * 2. 8 core section routes & screen mapping integrity.
  * 3. Real content preservation (Articles, Booklet, Workshops, Rescue Plans, Games).
  * 4. Data layer functions (Checkins, Habits, Notes, Assessments, Support Requests).
- * 5. RBAC & Admin role security.
+ * 5. Local profile data cannot act as role authority.
  * 6. Non-diagnostic ethical disclaimers compliance.
  */
 
@@ -139,19 +139,16 @@ async function runAudit() {
   assert(myRequests.some(r => r.id === supportReq.id), 'Support request is associated with user and retrievable in tickets list');
 
   // ----------------------------------------------------
-  // SECTION 4: Role-Based Access Control (RBAC)
+  // SECTION 4: Local profile role data is ignored
   // ----------------------------------------------------
-  console.log('\n--- 4. Testing Role-Based Access Control (RBAC) ---');
-
-  // 4.1 Default role
+  console.log('\n--- 4. Checking local profile role removal ---');
   const defaultUser = storage.getUser();
-  assert(defaultUser.role === 'user', 'Default initial user has role "user"');
-
-  // 4.2 Role update
-  storage.updateUserRole('super_admin');
-  assert(storage.getUser().role === 'super_admin', 'Role properly upgraded to "super_admin"');
-  storage.updateUserRole('user'); // restore back
-  assert(storage.getUser().role === 'user', 'Role cleanly restored back to "user"');
+  assert(!('role' in defaultUser), 'Default local profile has no role field');
+  localStorage.setItem('nesmat_user_v1', JSON.stringify({ ...defaultUser, role: 'coordinator' }));
+  const sanitizedUser = storage.getUser();
+  const storedUser = JSON.parse(localStorage.getItem('nesmat_user_v1') || '{}');
+  assert(!('role' in sanitizedUser), 'Legacy local role is ignored when read');
+  assert(!('role' in storedUser), 'Legacy local role is removed from persisted profile');
 
   // ----------------------------------------------------
   // SECTION 5: Medical & Ethical Non-Diagnostic Disclaimers

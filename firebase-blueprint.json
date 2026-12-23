@@ -2,17 +2,12 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "User account profile and role information",
+      "description": "User account profile; authorization roles are not stored in profile documents",
       "type": "object",
       "properties": {
         "uid": { "type": "string", "description": "Firebase Auth UID" },
         "displayName": { "type": "string", "description": "User display or chosen name" },
         "email": { "type": "string", "format": "email", "description": "User email address" },
-        "role": {
-          "type": "string",
-          "enum": ["user", "admin", "therapist", "anonymous"],
-          "description": "User access role"
-        },
         "isAnonymous": { "type": "boolean", "description": "Whether user is guest/anonymous" },
         "createdAt": { "type": "string", "format": "date-time", "description": "Account creation timestamp" },
         "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp" },
@@ -22,7 +17,7 @@
           "description": "Theme UI preference"
         }
       },
-      "required": ["uid", "role", "createdAt"]
+      "required": ["uid", "createdAt"]
     },
     "SupportRequest": {
       "title": "SupportRequest",

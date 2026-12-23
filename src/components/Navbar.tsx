@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import { 
   Bell, 
-  UserCheck, 
   X, 
-  Check, 
   Menu, 
   PhoneCall, 
   Compass, 
@@ -17,8 +15,6 @@ import {
   Home,
   Sparkles
 } from 'lucide-react';
-import { UserRole } from '../types';
-import { storage } from '../services/storage';
 import { PWAInstallButton } from './PWAInstallButton';
 import { LanguageToggle } from './LanguageToggle';
 import { UnifiedShareButton } from './UnifiedShareButton';
@@ -27,8 +23,6 @@ import { useLanguage } from '../context/LanguageContext';
 interface NavbarProps {
   currentTab: string;
   onNavigate: (tab: string) => void;
-  currentRole: UserRole;
-  onRoleChange: (role: UserRole) => void;
   unreadNotificationsCount: number;
   onOpenNotifications: () => void;
   onOpenSafetyModal: () => void;
@@ -43,8 +37,6 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   currentTab,
   onNavigate,
-  currentRole,
-  onRoleChange,
   unreadNotificationsCount,
   onOpenNotifications,
   onOpenSafetyModal,
@@ -56,18 +48,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onToggleMobilePerformanceMode
 }) => {
   const { language, toggleLanguage, t } = useLanguage();
-  const [showRoleMenu, setShowRoleMenu] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const isDark = theme === 'dark';
-
-  const rolesList: { id: UserRole; title: string; desc: string }[] = [
-    { id: 'user', title: 'مستخدم عادي', desc: 'تجربة التطبيق العامة' },
-    { id: 'super_admin', title: 'Super Admin', desc: 'صلاحيات كاملة للمنظومة' },
-    { id: 'content_manager', title: 'Content Manager', desc: 'إدارة المحتوى والنشر' },
-    { id: 'support_supervisor', title: 'Support Supervisor', desc: 'إدارة وتوجيه طلبات الدعم' },
-    { id: 'support_member', title: 'Support Member', desc: 'رؤية ومتابعة الطلبات المسندة' },
-    { id: 'specialist', title: 'Reviewer / Specialist', desc: 'مراجعة المحتوى النفسي' }
-  ];
 
   const navLinks = [
     { id: 'welcome', label: t('nav.wheel', '🎡 العجلة الترحيبية') },
@@ -202,60 +184,6 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Unified Share App Button */}
           <UnifiedShareButton variant="navbar" />
-
-          {/* Role Switcher (Hidden on small mobile headers to prevent overflow) */}
-          <div className="relative hidden md:block">
-            <button
-              onClick={() => setShowRoleMenu(!showRoleMenu)}
-              className="flex items-center gap-1.5 py-1.5 px-2.5 text-xs font-bold rounded-xl border border-[#174C3C]/15 dark:border-[#A9C5A0]/20 bg-white dark:bg-[#14271F] text-[#13251E] dark:text-[#F7F3E9] hover:bg-[#E6E8D8]/50 dark:hover:bg-[#1B342A] transition-all cursor-pointer font-jetbrains shadow-2xs"
-              title="تبديل الصلاحية"
-            >
-              <UserCheck className="w-3.5 h-3.5 text-[#174C3C] dark:text-[#A9C5A0]" />
-              <span className="max-w-[75px] sm:max-w-none truncate text-[11px]">
-                {currentRole === 'user' ? 'USER' : currentRole.toUpperCase()}
-              </span>
-            </button>
-
-            {/* Role Switcher Dropdown */}
-            {showRoleMenu && (
-              <div 
-                className="absolute left-0 mt-2 w-64 bg-[#F7F3E9] dark:bg-[#14271F] border border-[#174C3C]/20 dark:border-[#A9C5A0]/25 rounded-2xl shadow-xl p-2 z-50 animate-fade-in text-right font-cairo"
-                role="menu"
-              >
-                <div className="px-3 py-1.5 text-[11px] font-bold text-[#174C3C] dark:text-[#A9C5A0] border-b border-[#174C3C]/10 dark:border-[#A9C5A0]/15 flex items-center justify-between">
-                  <span>تبديل الصلاحية (للمشرفين)</span>
-                  <button onClick={() => setShowRoleMenu(false)} className="text-[#13251E] dark:text-[#F7F3E9] hover:text-[#D98F83]">
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                <div className="py-1 space-y-1">
-                  {rolesList.map((r) => (
-                    <button
-                      key={r.id}
-                      onClick={() => {
-                        onRoleChange(r.id);
-                        storage.updateUserRole(r.id);
-                        setShowRoleMenu(false);
-                        if (r.id !== 'user') onNavigate('admin');
-                      }}
-                      className={`w-full p-2 rounded-xl text-xs text-right transition-all flex items-center justify-between cursor-pointer ${
-                        currentRole === r.id 
-                          ? 'bg-[#174C3C] text-[#F7F3E9] dark:bg-[#A9C5A0] dark:text-[#0D1914] font-bold shadow-xs' 
-                          : 'hover:bg-[#E6E8D8] dark:hover:bg-[#1B342A] text-[#13251E] dark:text-[#F7F3E9]'
-                      }`}
-                    >
-                      <div>
-                        <div className="font-semibold">{r.title}</div>
-                        <div className="text-[10px] opacity-75">{r.desc}</div>
-                      </div>
-                      {currentRole === r.id && <Check className="w-4 h-4 text-[#D5A65A] dark:text-[#0D1914]" />}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
 
           {/* Mobile Hamburger Menu Toggle */}
           <button

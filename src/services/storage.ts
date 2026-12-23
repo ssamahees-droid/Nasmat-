@@ -9,7 +9,6 @@ import {
   Favorite, 
   NotificationItem, 
   AuditLog, 
-  UserRole,
   ReviewStatus,
   SupportStatus,
   MoodValue,
@@ -140,8 +139,7 @@ export const DEFAULT_USER: User = {
   createdAt: '2026-09-01T10:00:00Z',
   lastLogin: new Date().toISOString(),
   consentVersion: 'v1.0-2026',
-  accountStatus: 'active',
-  role: 'user'
+  accountStatus: 'active'
 };
 
 class StorageService {
@@ -207,21 +205,21 @@ class StorageService {
       return DEFAULT_USER;
     }
     try {
-      return JSON.parse(raw);
+      const user = JSON.parse(raw) as User & { role?: unknown };
+      if ('role' in user) {
+        delete user.role;
+        localStorage.setItem(KEYS.USER, JSON.stringify(user));
+      }
+      return user;
     } catch {
       return DEFAULT_USER;
     }
   }
 
   setUser(user: User): void {
-    localStorage.setItem(KEYS.USER, JSON.stringify(user));
-  }
-
-  updateUserRole(role: UserRole): void {
-    const user = this.getUser();
-    user.role = role;
-    this.setUser(user);
-    this.logAction(user.id, user.name, 'UPDATE_ROLE', 'User', user.id);
+    const storedUser = { ...user } as User & { role?: unknown };
+    delete storedUser.role;
+    localStorage.setItem(KEYS.USER, JSON.stringify(storedUser));
   }
 
   updateUserProfile(name: string, emailOrPhone: string, avatarUrl?: string): void {
