@@ -35,11 +35,11 @@ export const Footer: React.FC<FooterProps> = ({
             <p className="m-0">{t('about.footer_motto')}</p>
             <button
               type="button"
-              onClick={() => onNavigate('about')}
+              onClick={() => onNavigate('home')}
               className="min-h-11 font-bold text-[#2e7868] transition-colors hover:text-[#205f53] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2e7868] dark:text-[#A9C5A0]"
-              aria-label={t('footer.about_link', 'عن نسمة حياة')}
+              aria-label={t('nav.home')}
             >
-              {t('footer.about_link', 'عن نسمة حياة')}
+              {t('nav.home')}
             </button>
           </div>
         </div>

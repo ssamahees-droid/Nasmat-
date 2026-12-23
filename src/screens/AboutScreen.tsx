@@ -15,12 +15,12 @@ const LeafMark: React.FC<{ className?: string }> = ({ className }) => (
 );
 
 export const AboutScreen: React.FC = () => {
-  const { t, isRTL } = useLanguage();
+  const { t, isRTL, language } = useLanguage();
 
   const steps = [
-    { number: '١', title: t('about.share_title'), text: t('about.share_text') },
-    { number: '٢', title: t('about.lead_title'), text: t('about.lead_text') },
-    { number: '٣', title: t('about.follow_title'), text: t('about.follow_text') }
+    { number: language === 'en' ? '1' : '١', title: t('about.share_title'), text: t('about.share_text') },
+    { number: language === 'en' ? '2' : '٢', title: t('about.lead_title'), text: t('about.lead_text') },
+    { number: language === 'en' ? '3' : '٣', title: t('about.follow_title'), text: t('about.follow_text') }
   ];
 
   return (
